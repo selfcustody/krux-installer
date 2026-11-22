@@ -146,6 +146,9 @@ mv $RPM_NAME.tar.gz $BUILD_PATH/SOURCES
 
 # Create a .spec file
 cat <<EOF > $BUILD_PATH/SPECS/${name}.spec
+# PyInstaller binary is already stripped, there is no debuginfo to extract
+%global debug_package %{nil}
+
 Name:           ${name}
 Version:        ${version}
 Release:        ${RELEASE}%{?dist}

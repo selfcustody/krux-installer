@@ -1,11 +1,20 @@
 # CHANGELOG
 
-## Unreleased
+## 0.0.25
 
+- Embedded firmware bumped to `v26.11.0`
 - Hardened dependency installation after the eMudhra CA key compromise by
   requiring uv 0.13.4 or newer, constraining certifi to 2026.10.19 or newer,
   consuming the committed lockfile without re-resolution in CI, sourcing uv
   from a pinned Nixpkgs revision, and pinning pysudoer to an immutable commit;
+- Updated the Nix flake to nixpkgs 26.11, dropped `x86_64-darwin` support and
+  fixed the `xorg.*` deprecation warnings
+- Removed the `.ci/patch-installer-kivy-hook` scripts, no longer needed to package
+  the installer;
+- Fixed the Linux RPM build by disabling the debuginfo subpackage, since the
+  Pyinstaller binary is already stripped
+- Bumped `kivy` to `2.3.2`, `cryptography` to 50.0.2, `pylint` to `4.4.1`, black
+  to `26.10.1`, `poethepoet` to `0.49.0` and `pymarkdownlnt` to `0.9.41`
 
 ## 0.0.24
 

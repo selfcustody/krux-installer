@@ -2,28 +2,21 @@
   description = "Krux-installer flake";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-  inputs.nixpkgs-x86-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
   inputs.uv-nixpkgs.url = "github:NixOS/nixpkgs/707f67849735090eb91059cd6c8c558d1bef093e";
 
   outputs = {
     nixpkgs,
-    nixpkgs-x86-darwin,
     uv-nixpkgs,
     ...
   }: let
     systems = [
       "x86_64-linux"
       "aarch64-linux"
-      "x86_64-darwin"
       "aarch64-darwin"
     ];
   in {
     devShells = nixpkgs.lib.genAttrs systems (system: let
-      pkgs = import (
-        if system == "x86_64-darwin"
-        then nixpkgs-x86-darwin
-        else nixpkgs
-      ) {
+      pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;
         config.allowInsecure = true;
@@ -32,8 +25,7 @@
       uvPkgs = import uv-nixpkgs {inherit system;};
       uv = assert pkgs.lib.versionAtLeast uvPkgs.uv.version "0.13.4"; uvPkgs.uv;
       python = pkgs.python313;
-      isLinux = pkgs.stdenv.isLinux;
-      isDarwin = pkgs.stdenv.isDarwin;
+      isLinux = pkgs.stdenv.hostPlatform.isLinux;
     in {
       default = pkgs.mkShell {
         buildInputs =
@@ -64,15 +56,15 @@
             pkgs.libGL
             pkgs.mtdev
             pkgs.shadow
-            pkgs.xorg.libX11
-            pkgs.xorg.libXext
-            pkgs.xorg.libXrender
-            pkgs.xorg.libxcb
-            pkgs.xorg.libXrandr
-            pkgs.xorg.libXinerama
-            pkgs.xorg.libXcursor
-            pkgs.xorg.libXi
-            pkgs.xorg.libXxf86vm
+            pkgs.libx11
+            pkgs.libxext
+            pkgs.libxrender
+            pkgs.libxcb
+            pkgs.libxrandr
+            pkgs.libxinerama
+            pkgs.libxcursor
+            pkgs.libxi
+            pkgs.libxxf86vm
             pkgs.SDL2
             pkgs.SDL2_image
             pkgs.SDL2_mixer
@@ -109,8 +101,8 @@
             export LD_LIBRARY_PATH=\
             ${pkgs.libGL}/lib:\
             ${pkgs.stdenv.cc.cc.lib}/lib:\
-            ${pkgs.xorg.libX11}/lib:\
-            ${pkgs.xorg.libxcb}/lib:\
+            ${pkgs.libx11}/lib:\
+            ${pkgs.libxcb}/lib:\
             ${pkgs.mtdev}/lib:\
             ${pkgs.SDL2}/lib:\
             $LD_LIBRARY_PATH

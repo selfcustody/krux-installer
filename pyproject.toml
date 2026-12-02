@@ -121,7 +121,6 @@ pre-commit = ["format", "lint", "test"]
 args = [{ name = "debug", default = "WARN", positional = false }]
 sequence = [
   { cmd = "bash prebuild/fetch_firmware.sh" },
-  { cmd = "sh .ci/patch-pyinstaller-kivy-hook.sh" },
   { cmd = "python .ci/create-spec.py --loglevel=${debug}" },
   { cmd = "python .ci/build.py --loglevel=${debug}" },
 ]
@@ -131,7 +130,6 @@ args = [{ name = "debug", default = "WARN", positional = false }]
 sequence = [
   { cmd = "bash prebuild/fetch_firmware.sh" },
   { cmd = "find . -name '.DS_Store' -delete" },
-  { cmd = "sh .ci/patch-pyinstaller-kivy-hook.sh" },
   { cmd = "python .ci/create-spec.py --loglevel=${debug}" },
   { cmd = "python .ci/build.py --loglevel=${debug}" },
 ]
@@ -140,7 +138,6 @@ sequence = [
 args = [{ name = "debug", default = "WARN", positional = false }]
 sequence = [
   { cmd = "bash prebuild/fetch_firmware.sh" },
-  { cmd = "powershell.exe -File .ci/patch-pyinstaller-kivy-hook.ps1" },
   { cmd = "python .ci/create-spec.py --loglevel=${debug}" },
   { interpreter = ["powershell", "pwsh"], shell = "& .ci/edit-spec.ps1" },
   { cmd = "python .ci/build.py --loglevel=${debug}" },

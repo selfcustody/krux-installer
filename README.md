@@ -343,8 +343,10 @@ This runs `prebuild/fetch_firmware.sh`, which:
 Since v26.09.0 the signature covers `SHA256SUMS`, not the zip itself.
 `SHA256SUMS.asc` (the release manager's GPG signature) is not used.
 
-Required tools in `PATH`: `curl`, `unzip`, `openssl`, `sha256sum`/`shasum`.
-Verification fails closed if any of them is missing.
+Required tools in `PATH`: `curl`, `unzip` or Python 3 (`python`/`python3`),
+`openssl`, `sha256sum`/`shasum`. Verification fails closed if any of them is
+missing. Without `unzip` (Git for Windows no longer ships it), the firmware is
+extracted with Python's `zipfile` module.
 
 ### Using locally built binaries (dev mode)
 

@@ -11,6 +11,9 @@
 # Required tools (must be available in PATH):
 #   curl       - download files
 #   unzip      - extract firmware zip
+#   python     - (optional and mandatory for windows on CI): falls back to
+#                python's zipfile, via `python` or `python3`, when missing
+#                Git for Windows that was dropped unzip in 2.56.1.windows.2)
 #   sha256sum  (Linux) or shasum (macOS) - SHA256 checksum verification
 #   openssl    - ECDSA signature verification
 #
@@ -53,6 +56,7 @@ SIG_NAME="SHA256SUMS.sig"
 PEM_NAME="selfcustody.pem"
 MANIFEST_NAME="SHA256SUMS"
 HASHES_MODULE="src/utils/firmware_hashes.py"
+ZIP_PYTHON=""
 VALID_DEVICES=(
     "m5stickv"
     "amigo"
@@ -92,6 +96,49 @@ die()   { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
 
 _require_cmd() {
     command -v "$1" &>/dev/null || die "'$1' not found in PATH. Please install it."
+}
+
+_require_unzip_or_python() {
+    command -v unzip &>/dev/null && return
+
+    local candidate
+    for candidate in python python3; do
+        if "${candidate}" -c 'import sys; sys.exit(sys.version_info[0] < 3)' &>/dev/null; then
+            ZIP_PYTHON="${candidate}"
+            warn "unzip not found in PATH, extracting with ${candidate}'s zipfile"
+            return
+        fi
+    done
+    die "neither 'unzip' nor a working 'python'/'python3' found in PATH. Please install one of them."
+}
+
+_zip_has_entry() {
+    local zip_path="$1"
+    local zip_entry="$2"
+
+    if [[ -z "${ZIP_PYTHON}" ]]; then
+        unzip -l "${zip_path}" "${zip_entry}" &>/dev/null
+    else
+        "${ZIP_PYTHON}" -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).getinfo(sys.argv[2])' \
+            "${zip_path}" "${zip_entry}" \
+            &>/dev/null
+    fi
+}
+
+_zip_extract_entry() {
+    local zip_path="$1"
+    local zip_entry="$2"
+    local dest_path="$3"
+
+    if [[ -z "${ZIP_PYTHON}" ]]; then
+        unzip -p "${zip_path}" "${zip_entry}" > "${dest_path}"
+    else
+        "${ZIP_PYTHON}" -c '
+import shutil, sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as z, z.open(sys.argv[2]) as src, open(sys.argv[3], "wb") as dest:
+    shutil.copyfileobj(src, dest)
+' "${zip_path}" "${zip_entry}" "${dest_path}"
+    fi
 }
 
 _download() {
@@ -227,20 +274,24 @@ _extract_kfpkg() {
     # the hash table below.
     rm -f "${PACKING_DIR}"/*.kfpkg "${PACKING_DIR}/${MANIFEST_NAME}"
 
+    local extracted=0
     for device in "${VALID_DEVICES[@]}"; do
         local zip_entry="krux-${FIRMWARE_VERSION}/maixpy_${device}/kboot.kfpkg"
         local dest_path="${PACKING_DIR}/${device}.kfpkg"
 
         # Check if entry exists inside the zip
-        if ! unzip -l "${zip_path}" "${zip_entry}" &>/dev/null; then
+        if ! _zip_has_entry "${zip_path}" "${zip_entry}"; then
             warn "no kboot.kfpkg for '${device}' in this release — skipped"
             continue
         fi
 
-        unzip -p "${zip_path}" "${zip_entry}" > "${dest_path}" \
+        _zip_extract_entry "${zip_path}" "${zip_entry}" "${dest_path}" \
             || die "Failed to extract ${zip_entry}"
         info "extracted ${device}.kfpkg -> ${dest_path}"
+        extracted=$((extracted + 1))
     done
+
+    [[ "${extracted}" -gt 0 ]] || die "no kboot.kfpkg could be extracted from ${zip_path}"
 
     _kfpkg_hashes
 }
@@ -359,7 +410,7 @@ Usage: bash prebuild/fetch_firmware.sh [--allow-unverified]" ;;
     printf '=== Krux Firmware Fetcher — %s ===\n' "${FIRMWARE_VERSION}"
 
     _require_cmd curl
-    _require_cmd unzip
+    _require_unzip_or_python
 
     if [[ "${ALLOW_UNVERIFIED}" -eq 1 ]]; then
         warn "--allow-unverified: missing verification tools will be skipped, not fatal. But remember what happened."
@@ -402,4 +453,6 @@ It is committed to this repository and must not be fetched at build time."
     printf '  rm -rf %s\n' "${LANDING_DIR}"
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    main "$@"
+fi

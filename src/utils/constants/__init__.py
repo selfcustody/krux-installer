@@ -284,7 +284,7 @@ def load_firmware_manifest() -> Dict[str, str]:
         raise FirmwareIntegrityError(
             "Firmware hashes not found (src/utils/firmware_hashes.py missing). "
             "Refusing to flash unverified firmware. "
-            "Run: uv run --extra builder poe fetch-firmware"
+            "Run: uv run poe fetch-firmware"
         )
 
     if not FIRMWARE_SHA256:
@@ -296,7 +296,7 @@ def load_firmware_manifest() -> Dict[str, str]:
         raise FirmwareIntegrityError(
             f"Firmware hashes were generated for {HASHED_VERSION}, but this "
             f"build expects {FIRMWARE_VERSION}. Refusing to flash against a "
-            f"stale reference. Run: uv run --extra builder poe fetch-firmware"
+            f"stale reference. Run: uv run poe fetch-firmware"
         )
 
     return {name: digest.lower() for name, digest in FIRMWARE_SHA256.items()}
@@ -366,7 +366,7 @@ def get_firmware_path(device: str) -> str:
     if not os.path.exists(firmware_path):
         raise FileNotFoundError(
             f"Firmware not found for device '{device}' at {firmware_path}. "
-            f"Run: uv run --extra builder poe fetch-firmware"
+            f"Run: uv run poe fetch-firmware"
         )
 
     verify_firmware(device, firmware_path)

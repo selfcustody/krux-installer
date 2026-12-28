@@ -175,7 +175,7 @@ if __name__ == "__main__":
     if not isfile(HASHES_MODULE):
         raise FileNotFoundError(
             f"Firmware hashes not found at {HASHES_MODULE}. "
-            f"Run: uv run --extra builder poe fetch-firmware"
+            f"Run: uv run poe fetch-firmware"
         )
 
     for f in listdir(FIRMWARE_PATH):

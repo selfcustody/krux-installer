@@ -80,7 +80,7 @@ the real script take over:
 
 ```sh
 rm src/utils/firmware_hashes.py
-uv run --extra builder poe fetch-firmware
+uv run poe fetch-firmware
 ```
 
 `fetch_firmware.sh` overwrites the packing directory and the module wholesale,

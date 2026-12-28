@@ -4,9 +4,9 @@
 # Downloads, verifies and extracts Krux firmware binaries for all supported
 # devices into src/utils/firmware/<version>/.
 #
-# This script replaces the Python/requests-based prebuild/fetch_firmware.py
-# for the download step. Signature verification still requires the
-# cryptography Python package (uv sync --extra builder).
+# This script replaces the Python/requests-based prebuild/fetch_firmware.py.
+# Signature verification uses openssl (see below), so no Python crypto
+# package is required.
 #
 # Required tools (must be available in PATH):
 #   curl       - download files

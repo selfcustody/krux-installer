@@ -28,7 +28,6 @@ Some constants to be used across application
 import hashlib
 import os
 import re
-import sys
 from typing import Any, Dict, List
 
 ROOT_DIRNAME = os.path.abspath(os.path.dirname(__file__))

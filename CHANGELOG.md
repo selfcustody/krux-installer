@@ -2,6 +2,10 @@
 
 ## 0.0.26
 
+- Bumped `pylint` to `4.1.5` (#334).
+- `prebuild/fetch_firmware.sh` falls back to Python's `zipfile` (via `python`
+  or `python3`) when `unzip` is not in `PATH`, since Git for Windows and the
+  `windows-latest` runners no longer ship it (#337);
 - Removed the `builder` extra and the `cryptography` dependency, no
   longer used now that firmware signature verification relies on `openssl` at
   building machine (not anymore on installer since `0.0.22`) (#338);

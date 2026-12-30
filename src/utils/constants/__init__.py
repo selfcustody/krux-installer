@@ -28,12 +28,11 @@ Some constants to be used across application
 import hashlib
 import os
 import re
-import sys
 from typing import Any, Dict, List
 
 ROOT_DIRNAME = os.path.abspath(os.path.dirname(__file__))
 
-FIRMWARE_VERSION = "v26.11.0"
+FIRMWARE_VERSION = "v26.12.0"
 
 FIRMWARE_DIR = os.path.abspath(
     os.path.join(ROOT_DIRNAME, "..", "firmware", FIRMWARE_VERSION)

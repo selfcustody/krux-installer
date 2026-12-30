@@ -42,11 +42,11 @@ set -euo pipefail
 # ── Configuration ────────────────────────────────────────────────────────────
 ALLOW_UNVERIFIED=0
 VERIFICATION_SKIPPED=0
-FIRMWARE_VERSION="v26.11.0"
+FIRMWARE_VERSION="v26.12.0"
 BASE_URL="https://github.com/selfcustody/krux/releases/download/${FIRMWARE_VERSION}"
 ZIP_NAME="krux-${FIRMWARE_VERSION}.zip"
 
-# Since v26.09.0 the zip is no longer signed directly and the release carries a
+# Since v26.12.0 the zip is no longer signed directly and the release carries a
 # SHA256SUMS listing the zip -- and ATTESTATION.txt -- signed with the selfcustody's
 # maintainer key as SHA256SUMS.sig. SHA256SUMS.asc next to it is the release manager's
 # personal GPG signature over the same file — not the pinned key, and not

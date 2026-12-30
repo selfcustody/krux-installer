@@ -107,7 +107,7 @@ jobs:
         run: uv sync --frozen --all-extras
 
       - name: Fetch firmware binaries
-        run: uv sync --frozen --extra builder && uv run poe fetch-firmware
+        run: uv run poe fetch-firmware
 
       - name: Run tests with coverage (Linux)
         if: ${{ runner.os == 'Linux' }}

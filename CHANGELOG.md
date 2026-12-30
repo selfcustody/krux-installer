@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.0.26
+
+- Removed the `builder` extra and the `cryptography` dependency, no
+  longer used now that firmware signature verification relies on `openssl` at
+  building machine (not anymore on installer since `0.0.22`) (#338);
+
 ## 0.0.25
 
 - Embedded firmware bumped to `v26.11.0`

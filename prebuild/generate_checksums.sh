@@ -98,7 +98,7 @@ _warn_if_released() {
 
     if [[ "${code}" == "200" ]]; then
         warn "${version} is PUBLISHED upstream — you do not need this workaround."
-        warn "Run 'uv run --extra builder poe fetch-firmware' instead: it verifies"
+        warn "Run 'uv run poe fetch-firmware' instead: it verifies"
         warn "the release signature, which this script cannot do."
     fi
 }
@@ -215,7 +215,7 @@ _write_hashes() {
 # was published, so no signature was ever checked. They exist so the installer
 # can be exercised end to end during release preparation.
 #
-# Regenerate with 'uv run --extra builder poe fetch-firmware' once the release
+# Regenerate with 'uv run poe fetch-firmware' once the release
 # is tagged, and before building anything distributable.
 # See pre-release-workaround.md.
 """firmware_hashes.py"""
@@ -300,7 +300,7 @@ Example: bash prebuild/generate_checksums.sh --source ~/krux/krux-${FIRMWARE_VER
     printf '\nThe installer will now flash %s in dev mode.\n' "${FIRMWARE_VERSION}"
     printf 'Before building anything distributable, replace this with a verified release:\n'
     printf '  rm %s\n' "${ROOT_DIR}/${HASHES_MODULE}"
-    printf '  uv run --extra builder poe fetch-firmware\n'
+    printf '  uv run poe fetch-firmware\n'
 }
 
 main "$@"

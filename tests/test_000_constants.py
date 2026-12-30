@@ -146,7 +146,7 @@ class TestGetFirmwarePath:
 
     @pytest.mark.skipif(
         not FIRMWARE_AVAILABLE,
-        reason="Firmware files not present — run: uv run --extra builder poe fetch-firmware",
+        reason="Firmware files not present — run: uv run poe fetch-firmware",
     )
     def test_firmware_file_exists(self):
         available_devices = [d for d in VALID_DEVICES if d != "bit"]
@@ -180,7 +180,7 @@ class TestSha256OfFile:
 
 @pytest.mark.skipif(
     not MANIFEST_AVAILABLE,
-    reason="Firmware manifest not present — run: uv run --extra builder poe fetch-firmware",
+    reason="Firmware manifest not present — run: uv run poe fetch-firmware",
 )
 class TestFirmwareManifest:
     def test_manifest_covers_every_available_kfpkg(self):
